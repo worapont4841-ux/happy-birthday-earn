@@ -87,6 +87,10 @@ button{font:inherit;cursor:pointer}
 .lb small{color:#d9aeb3}
 .lb .nav{display:flex;gap:10px;margin-top:12px}
 .lb .nav button{min-width:48px;min-height:48px;border-radius:99px;border:0;background:#fff6ec;color:#3b0d16;font-size:20px}
+.mus{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:25;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:99px;background:var(--sun);color:#3b0d16;font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(60,0,15,.35)}
+.mus .eq{display:flex;gap:3px;align-items:flex-end;height:18px}.mus .eq i{width:4px;height:6px;background:#3b0d16;border-radius:2px}
+.mus.on .eq i{animation:eq .9s ease-in-out infinite alternate}.mus.on .eq i:nth-child(2){animation-delay:.3s}.mus.on .eq i:nth-child(3){animation-delay:.6s}
+@keyframes eq{to{height:18px}}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 @media(max-width:700px){.clip{grid-template-columns:minmax(0,1fr)}.phone{max-width:320px;margin:0 auto}.fan .pol:nth-child(1){left:0}.fan .pol:nth-child(3){right:0}}
 @media(prefers-reduced-motion:reduce){.flame{animation:none}.strip button{transition:none}}
@@ -138,6 +142,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
   <div class="nav"><button id="lbP" aria-label="รูปก่อนหน้า">‹</button><button id="lbX" aria-label="ปิด">✕</button><button id="lbN2" aria-label="รูปถัดไป">›</button></div>
 </div>
 <canvas id="fx"></canvas>
+<audio id="song" src="music.mp3" loop preload="auto"></audio>
+<button class="mus" id="mus" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span><span id="musT">เปิดเพลง</span></button>
 <footer>ทำด้วยรัก · รูปทั้งหมดเรียงตามเลขไฟล์และวันที่ในเมตาดาต้า</footer>
 
 <script>
@@ -168,6 +174,14 @@ const close=()=>lb.classList.remove('on');$("lbX").onclick=close;lb.addEventList
 document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 let sx=0;lb.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
 lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(cur+(d<0?1:-1))});
+
+// music: starts on the first tap anywhere, toggle with the button
+const song=$("song"),mus=$("mus");let userOff=false;song.volume=.6;
+const ui=on=>{mus.classList.toggle('on',on);mus.setAttribute('aria-pressed',on);$("musT").textContent=on?'ปิดเพลง':'เปิดเพลง'};
+const play=()=>song.play().then(()=>ui(true)).catch(()=>ui(false));
+mus.addEventListener('click',e=>{e.stopPropagation();if(song.paused){userOff=false;play()}else{userOff=true;song.pause();ui(false)}});
+const first=()=>{if(!userOff&&song.paused)play();document.removeEventListener('pointerdown',first)};
+document.addEventListener('pointerdown',first);
 
 // cake
 const cols=['#d61e3a','#3f6fd6','#7fa86a','#e0b45c','#f08aa0'];
